@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class AbstractIntegrationTestCase extends TestCase
 {
-    protected ExtendedPdo $pdo;
+    protected ?ExtendedPdo $pdo = null;
 
     /** @var string[] quoted table names to drop on tear-down */
     private array $tables = [];
@@ -66,10 +66,17 @@ abstract class AbstractIntegrationTestCase extends TestCase
 
     protected function tearDown(): void
     {
+        if ($this->pdo === null) {
+            return;
+        }
+
         foreach ($this->tables as $table) {
             $this->pdo->exec("DROP TABLE IF EXISTS {$table}");
         }
         $this->tables = [];
+
+        // PHPUnit keeps the test objects; do not keep their connections
+        $this->pdo = null;
     }
 
     /**
